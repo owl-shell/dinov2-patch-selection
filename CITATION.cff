@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "DINOv2-Guided Task-Aware Patch Selection for Attention Pooling in Visuomotor Diffusion Policies"
+type: software
+authors:
+  - family-names: Cahyo
+    given-names: Eko Nur
+    affiliation: "Department of Computer Engineering, Keimyung University, Daegu, Republic of Korea"
+  - family-names: Ko
+    given-names: Byoung Chul
+    affiliation: "Department of Computer Engineering, Keimyung University, Daegu, Republic of Korea"
+repository-code: "https://github.com/owl-shell/dinov2-patch-selection"
