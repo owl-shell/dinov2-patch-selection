@@ -1,0 +1,15 @@
+# created at run time or fetched by setup_third_party.sh; none of it belongs in the repository
+/.venv/
+/.venv_cube/
+__pycache__/
+*.pyc
+/dataset/
+/feature_cache/
+/checkpoints_*/
+/models/
+/logs_*
+/wandb/
+/LIBERO/
+/third_party_envs/
+/third_party_sim_ref/
+/results/
