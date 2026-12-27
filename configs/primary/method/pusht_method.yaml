@@ -25,7 +25,7 @@ scorer:
   adaptive_k_threshold: 0.9
   adaptive_k_min: 8
   adaptive_k_max: 128
-  use_global_context_token: true
+  use_global_context_token: false # for experiment can use true or false
   soft_mask: true
   soft_mask_at_eval: false
   use_dino_attention_input: false
