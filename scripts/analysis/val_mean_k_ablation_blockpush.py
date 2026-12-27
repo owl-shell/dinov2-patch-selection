@@ -38,13 +38,18 @@ def measure(ck):
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--check"]:
-        ref = json.load(open("results/secondary/selection_statistics/val_mean_k.json"))["blockpush"]["42"]
+        with open("results/secondary/selection_statistics/val_mean_k.json") as f:
+            ref = json.load(f)["blockpush"]["42"]
         got = measure(ref["checkpoint"])
         print("recomputed:", got); print("stored    :", ref)
         same = got == ref
         print("identical to the stored entry:", same); sys.exit(0 if same else 1)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    out = json.load(open(OUT)) if os.path.exists(OUT) else {}
+    if os.path.exists(OUT):
+        with open(OUT) as f:
+            out = json.load(f)
+    else:
+        out = {}
     for s in (42, 43, 44):
         key, ck = f"method_s{s}", f"checkpoints_ablation_blockpush_method_s{s}/epoch_199.pt"
         if key in out or not os.path.exists(ck):
@@ -52,4 +57,5 @@ if __name__ == "__main__":
             continue
         out[key] = measure(ck)
         print(key, {c: (v["mean"], v["cap_rate"]) for c, v in out[key].items() if c.startswith("camera_")}, flush=True)
-        json.dump(out, open(OUT, "w"), indent=1)
+        with open(OUT, "w") as f:
+            json.dump(out, f, indent=1)

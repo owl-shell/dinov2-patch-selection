@@ -125,4 +125,5 @@ for m, r in R.items():
 print(json.dumps(res, indent=1), flush=True)
 out_p = f"results/primary/cached_encoding/step_time_stream_{tag}.json"
 os.makedirs(os.path.dirname(out_p), exist_ok=True)
-json.dump(res, open(out_p, "w"), indent=1)
+with open(out_p, "w") as f:
+    json.dump(res, f, indent=1)

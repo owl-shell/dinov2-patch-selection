@@ -128,7 +128,10 @@ def first_diff(x, y):
 
 
 def compare(a):
-    runs = [(os.path.basename(p), json.load(open(p))) for p in a.files]
+    runs = []
+    for path in a.files:
+        with open(path) as f:
+            runs.append((os.path.basename(path), json.load(f)))
     ref_name, ref = runs[0]
     table = []
     print(f"reference: {ref_name}  {ref['env'].get('MUJOCO_GL')} device {ref['env'].get('MUJOCO_EGL_DEVICE_ID')} "

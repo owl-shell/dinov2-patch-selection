@@ -33,7 +33,11 @@ def measure(ck):
 
 if __name__ == "__main__":
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    out = json.load(open(OUT)) if os.path.exists(OUT) else {}
+    if os.path.exists(OUT):
+        with open(OUT) as f:
+            out = json.load(f)
+    else:
+        out = {}
     if sys.argv[1:] == ["--check"]:
         got = measure("checkpoints_ablation_pusht_method_s42/epoch_99.pt")
         print("recomputed:", got); print("stored    :", out.get("method_s42"))
@@ -47,4 +51,5 @@ if __name__ == "__main__":
                 continue
             out[key] = measure(ck)
             print(key, out[key], flush=True)
-            json.dump(out, open(OUT, "w"), indent=1)
+            with open(OUT, "w") as f:
+                json.dump(out, f, indent=1)

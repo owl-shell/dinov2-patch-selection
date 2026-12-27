@@ -27,7 +27,11 @@ def main():
     torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", "8")))
     out_p = "results/secondary/selection_statistics/perturb_iou.json"
     os.makedirs(os.path.dirname(out_p), exist_ok=True)
-    out = json.load(open(out_p)) if os.path.exists(out_p) else {}
+    if os.path.exists(out_p):
+        with open(out_p) as f:
+            out = json.load(f)
+    else:
+        out = {}
     jobs = []
     for s in (42, 43, 44):
         jobs.append(("pusht", f"main_s{s}", CKPT["pusht"][s]))
@@ -62,7 +66,8 @@ def main():
                          "k_clean_mean": float(np.mean(k_clean)), "k_pert_mean": float(np.mean(k_p)), "n_images": int(len(iou))}
         out.setdefault(task, {})[tag] = {"checkpoint": ck, "T": T, "k_max": kmax, **res}
         print(task, tag, {c: round(r["iou_mean"], 3) for c, r in res.items()}, flush=True)
-        json.dump(out, open(out_p, "w"), indent=1)
+        with open(out_p, "w") as f:
+            json.dump(out, f, indent=1)
 
 
 if __name__ == "__main__":

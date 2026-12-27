@@ -75,7 +75,8 @@ def main():
                      "--num_episodes", str(a.episodes), "--procs", str(a.chunks), "--threads", str(a.threads)]
                     + ([] if a.pusht_seed_base == 100000 else ["--seed_base", str(a.pusht_seed_base)])],
                    [env], [os.path.join(work, "random.log")])
-        r = json.load(open(out))
+        with open(out) as f:
+            r = json.load(f)
         summary = {"metric": "final_coverage_mean", "value": r["final_coverage_mean"],
                    "success_rate": r.get("success_rate"), "episodes": r["num_episodes"]}
     elif a.task == "libero":
@@ -86,7 +87,8 @@ def main():
         run_chunks([[PY, "scripts/evaluation/eval_libero_cpu.py", "main", a.checkpoint, str(a.episodes // 10), "1", out_dir,
                      str(a.libero_threads)]],
                    [env], [os.path.join(work, "libero.log")])
-        r = json.load(open(os.path.join(out_dir, "summary.json")))
+        with open(os.path.join(out_dir, "summary.json")) as f:
+            r = json.load(f)
         summary = {"metric": "success_rate", "value": r["success_rate"], "episodes": r["episodes"],
                    "wrong_task": r["wrong_task"], "nothing": r["nothing"], "per_task": r["per_task"]}
     else:
@@ -108,7 +110,10 @@ def main():
                        "--output_json", out]
             cmds.append(cmd); envs.append(env); logs.append(os.path.join(work, f"chunk{c}.log"))
         run_chunks(cmds, envs, logs)
-        rs = [json.load(open(o)) for o in outs]
+        rs = []
+        for output in outs:
+            with open(output) as f:
+                rs.append(json.load(f))
         eps = [e for r in rs for e in r["per_episode"]]
         if a.task == "pusht_fixed":
             vals = [e["final_coverage"] for e in eps]
@@ -129,7 +134,8 @@ def main():
               "libero_seed_base": a.libero_seed_base if a.task == "libero" else None,
               "libero_threads": a.libero_threads if a.task == "libero" else None,
               "minutes": (time.time() - t0) / 60, "work_dir": work, **summary}
-    json.dump(result, open(a.output_json, "w"), indent=1)
+    with open(a.output_json, "w") as f:
+        json.dump(result, f, indent=1)
     print(json.dumps({k: v for k, v in result.items() if k != "per_task"}))
 
 

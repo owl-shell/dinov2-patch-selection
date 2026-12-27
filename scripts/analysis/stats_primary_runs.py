@@ -24,7 +24,8 @@ def agg(xs):
 
 
 def history(logdir, metric):
-    rows = list(csv.DictReader(open(os.path.join(logdir, "reward_history.csv"))))
+    with open(os.path.join(logdir, "reward_history.csv")) as f:
+        rows = list(csv.DictReader(f))
     per = [(int(r["epoch"]), float(r[metric])) for r in rows if r["epoch"] not in ("final", "") and r.get(metric) not in (None, "")]
     fin = [float(r[metric]) for r in rows if r["epoch"] == "final" and r.get(metric) not in (None, "")]
     allv = [v for _, v in per] + fin
@@ -35,18 +36,30 @@ def history(logdir, metric):
 
 
 def per_episode(result_json):
-    r = json.load(open(result_json)); w = r["work_dir"]; task = r["task"]
+    with open(result_json) as f:
+        r = json.load(f)
+    w = r["work_dir"]
+    task = r["task"]
     if task == "pusht_random":
-        return [e["final_coverage"] for e in json.load(open(os.path.join(w, "random.json")))["episodes"]]
+        with open(os.path.join(w, "random.json")) as f:
+            episodes = json.load(f)["episodes"]
+        return [e["final_coverage"] for e in episodes]
     if task == "libero":
         out = []
         for f in sorted(glob.glob(os.path.join(w, "libero", "*.json"))):
             if f.endswith("summary.json"):
                 continue
-            out += [1.0 if e["success"] else 0.0 for e in json.load(open(f))["episodes"]]
+            with open(f) as result_file:
+                episodes = json.load(result_file)["episodes"]
+            out += [1.0 if e["success"] else 0.0 for e in episodes]
         return out
     key = "final_coverage" if task == "pusht_fixed" else "entered"
-    return [float(e[key]) for c in sorted(glob.glob(os.path.join(w, "chunk*.json"))) for e in json.load(open(c))["per_episode"]]
+    out = []
+    for chunk in sorted(glob.glob(os.path.join(w, "chunk*.json"))):
+        with open(chunk) as f:
+            episodes = json.load(f)["per_episode"]
+        out.extend(float(e[key]) for e in episodes)
+    return out
 
 
 def boot_ci(x, n=10000, seed=0):
@@ -72,7 +85,9 @@ def main():
         per = {}
         for s in (42, 43, 44):
             f = f"results/primary/inference_rule_selection/{task}_s{s}_{suf}.json"
-            r = json.load(open(f)); x = per_episode(f)
+            with open(f) as result_file:
+                r = json.load(result_file)
+            x = per_episode(f)
             assert abs(sum(x) / len(x) - r["value"]) < 1e-9, (f, sum(x) / len(x), r["value"])
             per[s] = {"file": f, "value": r["value"], "episodes": len(x), "bootstrap_ci95": boot_ci(x)}
         reeval[task] = {"per_seed": per, **agg([per[s]["value"] for s in (42, 43, 44)])}
@@ -82,7 +97,9 @@ def main():
     for task in ("pusht_random", "pusht_fixed", "blockpush", "cube", "libero"):
         rows = {}
         for f in sorted(glob.glob(f"results/primary/inference_rule_selection/{task}_s4[234]_best_*.json")):
-            r = json.load(open(f)); s = int(os.path.basename(f).split("_s")[1][:2])
+            with open(f) as result_file:
+                r = json.load(result_file)
+            s = int(os.path.basename(f).split("_s")[1][:2])
             if r.get("mask_floor") not in (None,):
                 continue
             key = "trained rule" if r["rule"] == "trained" else f"adaptive T={r['T']} k=[{r['k_min']},{r['k_max']}]"
@@ -90,7 +107,8 @@ def main():
         sens[task] = {k: {"per_seed": v, **(agg([v[s] for s in sorted(v)]) if len(v) == 3 else {})} for k, v in rows.items()}
     out["rule_sensitivity_best_ckpt"] = sens
     os.makedirs("results/secondary/analysis", exist_ok=True)
-    json.dump(out, open("results/secondary/analysis/stats_primary_runs.json", "w"), indent=1)
+    with open("results/secondary/analysis/stats_primary_runs.json", "w") as f:
+        json.dump(out, f, indent=1)
 
     print("== 1. periodic-evaluation histories (paper's runs)")
     for name, h in hist.items():

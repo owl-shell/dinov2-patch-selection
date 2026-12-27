@@ -20,7 +20,8 @@ def pending():
     jobs = []
     for p in glob.glob(os.path.join(QDIR, "*.json")):
         try:
-            j = json.load(open(p))
+            with open(p) as f:
+                j = json.load(f)
         except Exception:
             continue
         n = j["name"]
@@ -64,11 +65,14 @@ def lane_loop(lane):
             running.pop(n, None)
         mins = (time.time() - t0) / 60
         if rc == 0 and os.path.exists(j["output_json"]):
-            r = json.load(open(j["output_json"]))
+            with open(j["output_json"]) as f:
+                r = json.load(f)
             say(f"[{lane}] DONE  {n}  {r.get('metric')}={r.get('value')!r}  ({mins:.1f} min)")
         else:
-            tail = open(log).read()[-1500:]
-            open(os.path.join(QDIR, n + ".failed"), "w").write(f"rc={rc}\n{tail}")
+            with open(log) as f:
+                tail = f.read()[-1500:]
+            with open(os.path.join(QDIR, n + ".failed"), "w") as f:
+                f.write(f"rc={rc}\n{tail}")
             say(f"[{lane}] FAILED {n} rc={rc} ({mins:.1f} min), see {log}")
 
 
@@ -88,7 +92,8 @@ def on_term(sig, frame):
 
 if __name__ == "__main__":
     os.makedirs(LOGDIR, exist_ok=True)
-    open("results/secondary/queue_runner.pid", "w").write(str(os.getpid()))
+    with open("results/secondary/queue_runner.pid", "w") as f:
+        f.write(str(os.getpid()))
     signal.signal(signal.SIGTERM, on_term)
     say(f"runner pid {os.getpid()}, lanes {LANES}, {len(pending())} pending jobs")
     ts = [threading.Thread(target=lane_loop, args=(l,), daemon=True) for l in LANES]

@@ -43,4 +43,5 @@ for name,kind,ck,zp in RUNS:
     out.append(rec); print(json.dumps(rec)); sys.stdout.flush()
 out_p = "results/primary/gating_diagnostics/score_standardisation.json"
 os.makedirs(os.path.dirname(out_p), exist_ok=True)
-json.dump(out, open(out_p, "w"), indent=1)
+with open(out_p, "w") as f:
+    json.dump(out, f, indent=1)

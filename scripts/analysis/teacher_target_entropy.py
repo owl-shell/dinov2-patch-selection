@@ -55,7 +55,11 @@ def stats(a):
 def main():
     torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", "4")))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    out = json.load(open(OUT)) if os.path.exists(OUT) else {}
+    if os.path.exists(OUT):
+        with open(OUT) as f:
+            out = json.load(f)
+    else:
+        out = {}
     for task in (sys.argv[1:] or list(C.CKPT)):
         ck = C.CKPT[task][42]
         pi = PatchSelectionInference(ck, device="cpu")
@@ -76,7 +80,8 @@ def main():
             print(task, "counts refreshed:", {k: rec[k] for k in ("episodes_in_file", "frames_in_file", "train_episodes",
                                                                  "val_episodes", "train_samples", "val_samples",
                                                                  "demos_per_task")}, flush=True)
-            json.dump(out, open(OUT, "w"), indent=1)
+            with open(OUT, "w") as f:
+                json.dump(out, f, indent=1)
             continue
         idx = np.random.default_rng(0).choice(len(val), size=min(N_SAMPLES, len(val)), replace=False)
         h_tr, h_n1, top_tr, top_n1, dmax = [], [], [], [], 0.0
@@ -98,7 +103,8 @@ def main():
                     "max_abs_diff_no_norm1_path_vs_training_target": dmax})
         out[task] = rec
         print(task, json.dumps(rec), flush=True)
-        json.dump(out, open(OUT, "w"), indent=1)
+        with open(OUT, "w") as f:
+            json.dump(out, f, indent=1)
 
 
 if __name__ == "__main__":

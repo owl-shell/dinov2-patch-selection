@@ -58,4 +58,5 @@ for proto, n, allcams in (("A_50frames_cam0", 50, False), ("B_200frames_allcams"
     out[proto] = [run(nm, ck, zp, n, allcams) for nm, ck, zp in RUNS]
 out_p = "results/primary/gating_diagnostics/additive_vs_multiplicative.json"
 os.makedirs(os.path.dirname(out_p), exist_ok=True)
-json.dump(out, open(out_p, "w"), indent=1)
+with open(out_p, "w") as f:
+    json.dump(out, f, indent=1)

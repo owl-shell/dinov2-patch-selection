@@ -87,7 +87,8 @@ def main():
             print(task, arm, {k: (v["mean_ms"] if isinstance(v, dict) else v) for k, v in row.items()
                               if k not in ("peak_mem_MiB_rounds",)}, flush=True)
         out[task] = rows
-        json.dump(out, open(out_p, "w"), indent=1)
+        with open(out_p, "w") as f:
+            json.dump(out, f, indent=1)
         del pi, arms; torch.cuda.empty_cache()
     print("wrote", out_p)
 

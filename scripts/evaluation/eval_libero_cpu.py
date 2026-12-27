@@ -68,7 +68,8 @@ def worker(ckpt, task_idx, n_eps, randomize, out_dir, video, seed_base=None):
         if video and frames and (e == 0 or (os.environ.get("SAVE_FAIL") == "1" and not success)):
             import imageio; imageio.mimsave(os.path.join(out_dir, f"{task}_ep{e}{'' if success else '_FAIL'}.mp4"), frames, fps=20)
     env.close()
-    json.dump({"task": task, "episodes": eps}, open(os.path.join(out_dir, f"{task}.json"), "w"), indent=1)
+    with open(os.path.join(out_dir, f"{task}.json"), "w") as f:
+        json.dump({"task": task, "episodes": eps}, f, indent=1)
 
 def main(ckpt, n_eps, randomize, out_dir, threads):
     os.makedirs(out_dir, exist_ok=True); procs = []; t0 = time.time()
@@ -84,7 +85,9 @@ def main(ckpt, n_eps, randomize, out_dir, threads):
     for task in TASKS:
         f = os.path.join(out_dir, f"{task}.json")
         if not os.path.exists(f): lines.append(f"  {task}: MISSING (see log)"); continue
-        eps = json.load(open(f))["episodes"]; s = sum(e["success"] for e in eps)
+        with open(f) as result_file:
+            eps = json.load(result_file)["episodes"]
+        s = sum(e["success"] for e in eps)
         w = sum((not e["success"]) and bool(e["other_tasks_completed"]) for e in eps)
         n0 = sum((not e["success"]) and not e["other_tasks_completed"] for e in eps)
         tot_s += s; tot += len(eps); wrong += w; nothing += n0
@@ -93,10 +96,11 @@ def main(ckpt, n_eps, randomize, out_dir, threads):
             if not e["success"]:
                 for k in e["other_tasks_completed"]: oth[k] = oth.get(k, 0) + 1
         lines.append(f"  {task:45s} {s}/{len(eps)}  wrong_task={w} nothing={n0}  {oth if oth else ''}")
-    json.dump({"ckpt": ckpt, "randomize": randomize, "successes": tot_s, "episodes": tot,
+    summary = {"ckpt": ckpt, "randomize": randomize, "successes": tot_s, "episodes": tot,
                "success_rate": tot_s / max(1, tot), "wrong_task": wrong, "nothing": nothing,
-               "minutes": (time.time() - t0) / 60, "per_task": lines},
-              open(os.path.join(out_dir, "summary.json"), "w"), indent=1)
+               "minutes": (time.time() - t0) / 60, "per_task": lines}
+    with open(os.path.join(out_dir, "summary.json"), "w") as f:
+        json.dump(summary, f, indent=1)
     print(f"=== {ckpt} randomize={randomize}  success {tot_s}/{tot} = {tot_s/max(1,tot):.1%}  "
           f"failures: wrong_task={wrong} nothing={nothing}  ({(time.time()-t0)/60:.1f} min)")
     print("\n".join(lines))

@@ -65,7 +65,11 @@ class FeatureStore:
     def build(self, ds, device):
         os.makedirs(self.dir, exist_ok=True)
         meta_p = os.path.join(self.dir, "meta.json")
-        meta = json.load(open(meta_p)) if os.path.exists(meta_p) else {"key": self.key, "filled": []}
+        if os.path.exists(meta_p):
+            with open(meta_p) as f:
+                meta = json.load(f)
+        else:
+            meta = {"key": self.key, "filled": []}
         assert meta["key"] == self.key
         need = sorted({f for i in range(len(ds)) for f in self.frames_of(ds, i)} - set(meta["filled"]))
         tp, ap = os.path.join(self.dir, "tokens.npy"), os.path.join(self.dir, "att.npy")
@@ -97,7 +101,8 @@ class FeatureStore:
                     print(f"[cache] encoded {bi * B + len(fr)}/{len(need)} frames ({time.time() - t0:.0f}s)", flush=True)
             tok.flush(); att.flush(); del tok, att, enc
             meta["filled"] = sorted(set(meta["filled"]) | set(need))
-            json.dump(meta, open(meta_p, "w"))
+            with open(meta_p, "w") as f:
+                json.dump(meta, f)
             if device.type == "cuda": torch.cuda.empty_cache()
         TIMING.update(cache_dir=self.dir, cache_frames_encoded=len(need), cache_build_s=time.time() - t0,
                       cache_rows_total=self.n_rows)
@@ -196,7 +201,8 @@ def run():
         mod.main(CONFIG, SEED)
     finally:
         TIMING.update(total_wall_s=time.time() - t0, train_steps_overridden=STATS["steps"], goal_images_banked=STATS["goal_bank"])
-        json.dump(TIMING, open(os.path.join(cfg.training.log_dir, "cache_timing.json"), "w"), indent=1)
+        with open(os.path.join(cfg.training.log_dir, "cache_timing.json"), "w") as f:
+            json.dump(TIMING, f, indent=1)
         print(f"[cache] done: {json.dumps(TIMING)}", flush=True)
 
 if os.environ.get("CACHE_NO_MAIN") != "1":      # tests import the patched module without training

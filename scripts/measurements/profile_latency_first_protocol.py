@@ -119,7 +119,8 @@ def main():
             rows[arm] = profile(m2, c2, obs, goal, f"{task} {arm}")
             del m2; torch.cuda.empty_cache()
         out[task] = rows
-        json.dump(out, open(out_p, "w"), indent=1)
+        with open(out_p, "w") as f:
+            json.dump(out, f, indent=1)
         del pi; torch.cuda.empty_cache()
     print("wrote", out_p)
 

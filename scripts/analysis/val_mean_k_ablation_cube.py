@@ -8,7 +8,11 @@ from compute_val_mean_k import val_dataset
 torch.set_num_threads(4)
 OUT = "results/secondary/selection_statistics/val_mean_k_ablation_cube.json"
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-out = json.load(open(OUT)) if os.path.exists(OUT) else {}
+if os.path.exists(OUT):
+    with open(OUT) as f:
+        out = json.load(f)
+else:
+    out = {}
 T, KMAX = 0.1, 160
 with torch.no_grad():
     for arm in ("method", "nodist"):
@@ -32,4 +36,5 @@ with torch.no_grad():
                         "min": int(a.min()), "max": int(a.max()), "cap_rate": float((a >= KMAX).mean()),
                         "floor_rate": float((a <= 8).mean()), "n_images": int(a.size), "val_split_size": int(len(ds))}
             print(key, out[key], flush=True)
-            json.dump(out, open(OUT, "w"), indent=1)
+            with open(OUT, "w") as f:
+                json.dump(out, f, indent=1)

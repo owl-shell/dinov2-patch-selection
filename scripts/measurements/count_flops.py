@@ -50,7 +50,8 @@ def main():
         print(f"   images per call {sel_g['images']}, denoising steps {cfg.diffusion.num_inference_steps}")
     out_p = "results/primary/resources/flops.json"
     os.makedirs(os.path.dirname(out_p), exist_ok=True)
-    json.dump(out, open(out_p, "w"), indent=1)
+    with open(out_p, "w") as f:
+        json.dump(out, f, indent=1)
 
 if __name__ == "__main__":
     main()

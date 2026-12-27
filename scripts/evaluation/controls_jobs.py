@@ -61,8 +61,9 @@ def write_job(name, lane, priority, args, output_json):
     p = os.path.join(QUEUE, name + ".json")
     if os.path.exists(p):
         return False
-    json.dump({"name": name, "lane": lane, "priority": priority, "args": args, "output_json": output_json,
-               "created": time.strftime("%F %T")}, open(p, "w"), indent=1)
+    with open(p, "w") as f:
+        json.dump({"name": name, "lane": lane, "priority": priority, "args": args, "output_json": output_json,
+                   "created": time.strftime("%F %T")}, f, indent=1)
     return True
 
 
@@ -144,7 +145,8 @@ FINAL = {"cube": CUBE_FINAL,
 
 
 def make_test():
-    vk = json.load(open(os.path.join(OUT, "selection_statistics", "val_mean_k.json")))
+    with open(os.path.join(OUT, "selection_statistics", "val_mean_k.json")) as f:
+        vk = json.load(f)
     n = 0
     for task in ("pusht_random", "cube", "blockpush", "libero"):
         fam = "pusht" if task.startswith("pusht") else task

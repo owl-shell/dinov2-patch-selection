@@ -52,7 +52,8 @@ def main():
         run_chunks([[PY, "scripts/evaluation/eval_pusht_random_layouts.py", "--checkpoint", a.checkpoint, "--output_json", out,
                      "--num_episodes", str(a.episodes), "--procs", str(a.chunks), "--threads", str(a.threads)]],
                    [env], [os.path.join(work, "random.log")])
-        r = json.load(open(out))
+        with open(out) as f:
+            r = json.load(f)
         summary = {"metric": "final_coverage_mean", "value": r["final_coverage_mean"],
                    "success_rate": r.get("success_rate"), "episodes": r["num_episodes"]}
     elif a.task == "libero":
@@ -60,7 +61,8 @@ def main():
         env = dict(base_env, PYTHONPATH="third_party_sim_ref")
         run_chunks([[PY, "scripts/evaluation/eval_libero_cpu.py", "main", a.checkpoint, str(a.episodes // 10), "1", out_dir, "6"]],
                    [env], [os.path.join(work, "libero.log")])
-        r = json.load(open(os.path.join(out_dir, "summary.json")))
+        with open(os.path.join(out_dir, "summary.json")) as f:
+            r = json.load(f)
         summary = {"metric": "success_rate", "value": r["success_rate"], "episodes": r["episodes"],
                    "wrong_task": r["wrong_task"], "nothing": r["nothing"], "per_task": r["per_task"]}
     else:
@@ -82,7 +84,10 @@ def main():
                        "--output_json", out]
             cmds.append(cmd); envs.append(env); logs.append(os.path.join(work, f"chunk{c}.log"))
         run_chunks(cmds, envs, logs)
-        rs = [json.load(open(o)) for o in outs]
+        rs = []
+        for output in outs:
+            with open(output) as f:
+                rs.append(json.load(f))
         eps = [e for r in rs for e in r["per_episode"]]
         if a.task == "pusht_fixed":
             vals = [e["final_coverage"] for e in eps]
@@ -97,7 +102,8 @@ def main():
     result = {"task": a.task, "checkpoint": a.checkpoint, "rule": a.rule, "T": a.T, "mask_floor": a.mask_floor,
               "k_min": a.k_min if a.rule == "adaptive" else None, "k_max": a.k_max if a.rule == "adaptive" else None,
               "minutes": (time.time() - t0) / 60, "work_dir": work, **summary}
-    json.dump(result, open(a.output_json, "w"), indent=1)
+    with open(a.output_json, "w") as f:
+        json.dump(result, f, indent=1)
     print(json.dumps({k: v for k, v in result.items() if k != "per_task"}))
 
 

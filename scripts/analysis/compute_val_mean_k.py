@@ -51,7 +51,11 @@ def main():
     tasks = sys.argv[1:] or list(CKPT)
     out_p = "results/secondary/selection_statistics/val_mean_k.json"
     os.makedirs(os.path.dirname(out_p), exist_ok=True)
-    out = json.load(open(out_p)) if os.path.exists(out_p) else {}
+    if os.path.exists(out_p):
+        with open(out_p) as f:
+            out = json.load(f)
+    else:
+        out = {}
     for task in tasks:
         T, kmax = RULE[task]
         for seed, ck in CKPT[task].items():
@@ -78,7 +82,8 @@ def main():
             out.setdefault(task, {})[str(seed)] = {"checkpoint": ck, "T": T, "k_max": kmax, "val_samples": int(len(idx)),
                                                    "val_split_size": int(len(ds)), **res}
             print(task, seed, {c: (r["mean"], r["k_round"], r["cap_rate"]) for c, r in res.items()}, flush=True)
-            json.dump(out, open(out_p, "w"), indent=1)
+            with open(out_p, "w") as f:
+                json.dump(out, f, indent=1)
 
 
 if __name__ == "__main__":
