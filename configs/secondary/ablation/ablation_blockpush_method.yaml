@@ -1,0 +1,91 @@
+# Block Pushing: the method, 200 epochs, seeds 42, 43 and 44.
+# Train: python scripts/training/train_cached.py train_blockpush configs/secondary/ablation/ablation_blockpush_method.yaml --seed 42  (and --seed 43, --seed 44)
+data:
+  zarr_path: dataset/block_push_dataset.zarr
+  image_size: 224
+  patch_size: 14
+  action_horizon: 3
+  action_dim: 2
+  obs_horizon: 3
+  num_views: 6
+  train_val_split: 0.9
+  num_workers: 8
+  augment: false
+  subset_fraction: 1.0
+  subset_num_episodes: null
+scorer:
+  hidden_dim: 64
+  top_k: 64
+  distill_weight: 1.0
+  mask_distill_weight: 0.5
+  score_l2_weight: 0.0
+  adaptive_k: true
+  adaptive_k_temperature: 0.2
+  adaptive_k_threshold: 0.9
+  adaptive_k_min: 8
+  adaptive_k_max: 128
+  use_global_context_token: false
+  soft_mask: true
+  soft_mask_at_eval: false
+  use_dino_attention_input: false
+  mask_temperature: 1.0
+  mask_temperature_final: 0.05
+  mask_temperature_anneal_frac: 0.4
+  mask_normalize: true
+  bimodality_weight: 0.1
+  sparsity_weight: 1.0
+  sparsity_target: auto
+  consistency_weight: 0.5
+  distill_weight_final: 0.1
+  warmup_epochs: 8
+  warmup_distill_only: true
+  warmup_strict: true
+dinov2:
+  model_name: vit_small_patch14_dinov2.lvd142m
+  trainable: false
+  embed_dim: 384
+aggregation:
+  num_heads: 6
+  dropout: 0.0
+policy_transformer:
+  d_model: 384
+  n_heads: 6
+  n_layers: 6
+  mlp_ratio: 4.0
+  dropout: 0.1
+  goal_embed_dim: 384
+  goal_conditioning: false
+diffusion:
+  num_train_timesteps: 100
+  beta_schedule: squaredcos_cap_v2
+  prediction_type: epsilon
+  num_inference_steps: 16
+training:
+  batch_size: 96
+  num_epochs: 200
+  lr: 0.0001
+  weight_decay: 0.0001
+  warmup_steps: 500
+  grad_clip_norm: 1.0
+  log_every: 10
+  ckpt_every_epochs: 10
+  device: cuda
+  seed: 42
+  output_dir: checkpoints_ablation_blockpush_method
+  log_dir: logs_ablation_blockpush_method
+wandb:
+  enabled: false
+  project: patch-selection-blockpush
+  entity: null
+  run_name: ablation_blockpush_method
+  log_images_every_epochs: 1
+  num_log_images: 2
+env_eval:
+  enabled: false
+  num_episodes: 50
+  num_final_evals: 100
+  max_episode_steps: 300
+  replan_every: 1
+  eval_every_epochs: 10
+  skip_before_epoch: 89
+  seed: 42

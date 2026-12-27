@@ -1,0 +1,101 @@
+# LIBERO-Goal: fixed-budget run, fixed top-k 192, without periodic rollouts, 100 epochs, seeds 43 and 44.
+# Train: PYTHONPATH=third_party_sim_ref python scripts/training/train_cached.py train_libero configs/secondary/fixed_budget/fixed_budget_libero_k192.yaml --seed 43  (and --seed 44)
+data:
+  zarr_path: dataset/libero_goal_official_224.zarr
+  image_size: 224
+  patch_size: 14
+  action_horizon: 4
+  action_dim: 7
+  obs_horizon: 2
+  num_cameras: 2
+  num_goal_views: 2
+  num_views: 4
+  train_val_split: 0.9
+  num_workers: 12
+  augment: true
+  shift_pad: 8
+  subset_fraction: 1.0
+  subset_num_episodes: null
+  fixed_goal_per_task: true
+scorer:
+  hidden_dim: 64
+  top_k: 192
+  distill_weight: 1.0
+  mask_distill_weight: 0.5
+  score_l2_weight: 0.0
+  adaptive_k: false
+  adaptive_k_temperature: 0.2
+  adaptive_k_threshold: 0.9
+  adaptive_k_min: 120
+  adaptive_k_max: 192
+  use_global_context_token: false
+  soft_mask: true
+  soft_mask_at_eval: false
+  use_dino_attention_input: false
+  mask_temperature: 1.0
+  mask_temperature_final: 0.05
+  mask_temperature_anneal_frac: 0.2
+  mask_normalize: true
+  bimodality_weight: 0.1
+  sparsity_weight: 1.0
+  sparsity_target: auto
+  consistency_weight: 0.5
+  distill_weight_final: 0.1
+  warmup_epochs: 5
+  warmup_distill_only: true
+  warmup_strict: true
+dinov2:
+  model_name: vit_small_patch14_dinov2.lvd142m
+  trainable: false
+  embed_dim: 384
+aggregation:
+  num_heads: 6
+  dropout: 0.0
+policy_transformer:
+  d_model: 384
+  n_heads: 6
+  n_layers: 6
+  mlp_ratio: 4.0
+  dropout: 0.1
+  goal_embed_dim: 384
+diffusion:
+  num_train_timesteps: 100
+  beta_schedule: squaredcos_cap_v2
+  prediction_type: epsilon
+  num_inference_steps: 16
+training:
+  batch_size: 128
+  num_epochs: 100
+  lr: 5.0e-05
+  weight_decay: 0.0002
+  warmup_steps: 500
+  grad_clip_norm: 1.0
+  log_every: 10
+  ckpt_every_epochs: 25
+  device: cuda
+  seed: 43
+  output_dir: checkpoints_fixed_budget_libero_k192
+  log_dir: logs_fixed_budget_libero_k192
+wandb:
+  enabled: false
+  project: patch-selection-libero-goal
+  entity: null
+  run_name: fixed_budget_libero_k192
+  log_images_every_epochs: 1
+  num_log_images: 2
+env_eval:
+  enabled: false
+  async_cpu: true
+  cpu_threads_per_task: 6
+  goal_zarr_path: dataset/libero_goal_official_224.zarr
+  num_episodes: 100
+  max_episode_steps: 300
+  replan_every: 3
+  skip_before_epoch: 24
+  eval_every_epochs: 5
+  num_final_evals: 100
+  flip_images: true
+  randomize_init_state: true
+  camera_name: agentview
+  robots:
+  - Panda
