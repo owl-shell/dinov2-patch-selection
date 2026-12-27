@@ -15,7 +15,7 @@ data:
   augment: true
 scorer:
   hidden_dim: 64
-  top_k: 128
+  top_k: 160
   distill_weight: 1.0
   mask_distill_weight: 0.5
   score_l2_weight: 0.0

@@ -19,15 +19,15 @@ data:
   fixed_goal_per_task: true
 scorer:
   hidden_dim: 64
-  top_k: 128
+  top_k: 160
   distill_weight: 1.0
   mask_distill_weight: 0.5
   score_l2_weight: 0.0
   adaptive_k: false
-  adaptive_k_temperature: 0.2
+  adaptive_k_temperature: 0.1
   adaptive_k_threshold: 0.9
   adaptive_k_min: 120
-  adaptive_k_max: 128
+  adaptive_k_max: 160
   use_global_context_token: false
   soft_mask: true
   soft_mask_at_eval: false

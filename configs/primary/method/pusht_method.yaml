@@ -16,15 +16,15 @@ data:
   subset_num_episodes: null
 scorer:
   hidden_dim: 64
-  top_k: 64
+  top_k: 128
   distill_weight: 1.0
   mask_distill_weight: 0.5
   score_l2_weight: 0.0
   adaptive_k: true
-  adaptive_k_temperature: 0.2
+  adaptive_k_temperature: 0.05
   adaptive_k_threshold: 0.9
   adaptive_k_min: 8
-  adaptive_k_max: 64
+  adaptive_k_max: 128
   use_global_context_token: true
   soft_mask: true
   soft_mask_at_eval: false
